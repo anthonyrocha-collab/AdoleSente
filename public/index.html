@@ -82,6 +82,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .btn:active{transform:translateY(1px)}
 .btn.accent{--c:var(--accent);--on:var(--on-accent)}
 .btn.surface{--c:var(--surface);--on:var(--on-surface)}
+.btn.done{--c:#06A700;--on:#fff;animation:donepop .35s ease}
+@keyframes donepop{50%{transform:scale(1.07)}}
 .btn.ghost{background:var(--card);color:var(--head);border:1px solid var(--line);box-shadow:none}
 .btn.ghost::after{display:none}
 .btn.small{min-height:36px;padding:6px 14px;font-size:.9rem}
@@ -95,6 +97,7 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card-solid)
 textarea{resize:vertical;min-height:110px}
 input[type=color]{padding:3px;width:52px;min-height:40px;cursor:pointer}
 input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--accent)}
+.cok{flex-wrap:nowrap;gap:10px;cursor:pointer}.cok input{flex:0 0 20px;width:20px;margin:0}
 input[type=file]{padding:8px;font-size:.85rem}
 label.f{display:flex;flex-direction:column;gap:6px;font-size:.88rem;font-weight:600;color:var(--head)}
 .notes-font{font-family:var(--f-mono)}
@@ -275,6 +278,7 @@ nav.tabs button[aria-current=page]{color:var(--on-brand);background:var(--brand)
 .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;
   background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;font-size:.9rem;max-width:90vw}
 .toast[hidden]{display:none!important}
+.toast.up{bottom:calc(var(--nav-h) + 92px + env(safe-area-inset-bottom,0px))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 body:not(.mob) .overlay{align-items:center}
 body:not(.mob) .sheet{border-radius:var(--r-card)}
@@ -498,7 +502,7 @@ function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringi
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(){return "x"+Math.random().toString(36).slice(2,8)}
 var $=function(s,r){return (r||document).querySelector(s)};
-function toast(t){var el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},2600)}
+function toast(t,up){var el=$("#toast");el.textContent=t;el.classList.toggle("up",!!up);el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},2600)}
 
 /* ---------- tema ---------- */
 function lum(hex){var h=hex.replace("#","");if(h.length===3)h=h.split("").map(function(c){return c+c}).join("");
@@ -748,7 +752,7 @@ function viewProfile(v){
   v.innerHTML='<div class="stack">'+
    '<section class="glass row" style="flex-wrap:nowrap;gap:16px">'+avatarHTML2(88)+'<div style="min-width:0"><div class="lbl">Meu perfil</div><h1 id="pfShowName" style="overflow-wrap:anywhere">'+esc(P.name||"Sem nome")+'</h1>'+(P.pronouns?'<span class="chip" id="pfShowPro">'+esc(P.pronouns)+'</span>':'<span class="chip" id="pfShowPro" hidden></span>')+'</div></section>'+
    '<section class="glass stack"><h2>Meu ícone</h2><div class="seg" role="group" aria-label="Tipo de ícone">'+[["initial","Letra"],["icon","Desenho"],["char","Personagem"]].map(function(x){return '<button type="button" data-av="'+x[0]+'" aria-pressed="'+(T===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'+pane+
-     ('<div class="stack" style="gap:8px"><span class="lbl">Cor do fundo do ícone</span><div class="swrow">'+bgs.map(function(c){return '<button type="button" class="sw" style="background:'+c[1]+'" data-avbg="'+c[1]+'" aria-label="'+c[0]+'"></button>'}).join("")+'<input type="color" id="pfAvBg" value="'+esc(A.bg||col("brand"))+'" aria-label="Escolher outra cor"></div></div>')+
+     ('<div class="stack" style="gap:8px"><span class="lbl">Cor do fundo do ícone</span><div class="swrow">'+bgs.map(function(c){return '<button type="button" class="sw" style="background:'+c[1]+'" data-avbg="'+c[1]+'" aria-label="'+c[0]+'"></button>'}).join("")+'</div></div>')+
    '</section>'+
    '<section class="glass stack"><h2>Nome e pronomes</h2><label class="f">Como quer ser chamado(a)<input id="pfName" maxlength="30" autocomplete="off" value="'+esc(P.name)+'"></label>'+
      '<label class="f">Pronomes<select id="pfPro">'+opts.map(function(o){return '<option'+(P.pronouns===o?" selected":"")+'>'+o+'</option>'}).join("")+'<option value="outro"'+(isOther?" selected":"")+'>outro</option></select></label>'+
@@ -781,7 +785,6 @@ function viewProfile(v){
   var zr=$("#pfZoom"),yr=$("#pfY");
   if(zr)zr.oninput=function(){A.zoom=+zr.value;zr.parentElement.querySelector("output").textContent=zr.value+"%";live()};
   if(yr)yr.oninput=function(){A.y=+yr.value;yr.parentElement.querySelector("output").textContent=yr.value+"%";live()};
-  var ab=$("#pfAvBg");if(ab)ab.oninput=function(){A.bg=ab.value;save();renderHeaderAvatar();var big=v.querySelector(".av");if(big){big.style.background=ab.value;big.style.color=onColor(ab.value)}};
   v.querySelectorAll("[data-ts]").forEach(function(b){b.onclick=function(){P.textSize=+b.dataset.ts;pfCommit();viewProfile(v)}});
   var ts=$("#pfTs");if(ts)ts.oninput=function(){P.textSize=+ts.value;$("#tsOut").textContent=ts.value+"%";pfCommit()};
   v.querySelectorAll("[data-pal]").forEach(function(b){b.onclick=function(){var x=PALS[+b.dataset.pal];P.colors=x.c?Object.assign({},x.c):null;pfCommit();viewProfile(v)}});
@@ -848,7 +851,7 @@ async function makeRecovery(){var code=newCode(),rs=b64(crypto.getRandomValues(n
 function acctCode(v,rec,commit){
   v.innerHTML='<section class="glass stack"><h1>Chave de acesso</h1><p>Se um dia você esquecer a senha de acesso, esta chave é a forma de entrar de novo no seu perfil. Anote em papel e guarde num lugar seguro. Ela aparece só agora.</p>'+
    '<div class="codebox" id="codeShow">'+esc(rec.code)+'</div><div class="row"><button type="button" class="btn ghost small" id="cCopy">Copiar chave</button></div>'+
-   '<label class="row"><input type="checkbox" id="cOk"> Anotei a chave num lugar seguro</label><button type="button" class="btn" id="cGo" disabled>Continuar</button></section>';
+   '<label class="row cok"><input type="checkbox" id="cOk"> Anotei a chave num lugar seguro</label><button type="button" class="btn" id="cGo" disabled>Continuar</button></section>';
   $("#cOk").onchange=function(){$("#cGo").disabled=!$("#cOk").checked};
   function sel(){var r=document.createRange();r.selectNodeContents($("#codeShow"));var sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast("Chave selecionada. Copie e guarde.")}
   $("#cCopy").onclick=function(){try{navigator.clipboard.writeText(rec.code).then(function(){toast("Chave copiada.")},sel)}catch(e){sel()}};
@@ -856,7 +859,7 @@ function acctCode(v,rec,commit){
 function showCode(v){var P=D.pending;
   v.innerHTML='<section class="glass stack"><h1>Chave de recuperação</h1><p>Se um dia você esquecer a senha do diário, esta chave é a única forma de abri-lo de novo. Anote em papel e guarde num lugar seguro. Ela aparece só agora.</p>'+
    '<div class="codebox" id="codeShow">'+esc(P.code)+'</div><div class="row"><button type="button" class="btn ghost small" id="cCopy">Copiar chave</button></div>'+
-   '<label class="row"><input type="checkbox" id="cOk"> Anotei a chave num lugar seguro</label><button type="button" class="btn" id="cGo" disabled>Continuar</button></section>';
+   '<label class="row cok"><input type="checkbox" id="cOk"> Anotei a chave num lugar seguro</label><button type="button" class="btn" id="cGo" disabled>Continuar</button></section>';
   $("#cOk").onchange=function(){$("#cGo").disabled=!$("#cOk").checked};
   $("#cCopy").onclick=function(){try{navigator.clipboard.writeText(P.code).then(function(){toast("Chave copiada.")},function(){selectCode()})}catch(e){selectCode()}};
   function selectCode(){var r=document.createRange();r.selectNodeContents($("#codeShow"));var sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast("Chave selecionada. Copie e guarde.")}
@@ -953,7 +956,15 @@ function viewDiary(v,goPaper,focusTitle){
     pp.addEventListener("click",function(e){if(e.target===pp||e.target.classList.contains("phead")){ta0.focus();var n=ta0.value.length;try{ta0.setSelectionRange(n,n)}catch(x){}}});
     var typ=function(on){document.body.classList.toggle("typing",on)};
     [$("#nTitle"),ta0].forEach(function(el){el.addEventListener("focus",function(){typ(true)});el.addEventListener("blur",function(){setTimeout(function(){var a=document.activeElement;typ(!!(a&&(a.id==="nTitle"||a.id==="nText")))},120)})});
-    $("#nDone").onclick=function(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();typ(false)};
+    $("#nDone").onclick=async function(){var btn=this;clearTimeout(tm);
+      cur_.title=$("#nTitle").value;cur_.text=$("#nText").value;
+      if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();typ(false);
+      try{await encryptNotes();saveNow()}catch(x){toast("Não foi possível salvar a página.");return}
+      var st=$("#nState");if(st)st.textContent="Salvo";
+      var tb=document.querySelector('[data-note="'+cur_.id+'"] b');if(tb)tb.textContent=cur_.title||"Sem título";
+      if(!document.body.contains(btn))return;
+      btn.classList.add("done");btn.textContent="✓ Salvo";toast("Sua página foi salva.",true);
+      clearTimeout(btn._t);btn._t=setTimeout(function(){btn.classList.remove("done");btn.textContent="Pronto"},2400)};
     $("#nTitle").oninput=upd;$("#nText").oninput=function(){growPaper();upd()};
     var d=$("#nDel");d.onclick=async function(){if(d.dataset.s!=="1"){d.dataset.s="1";d.textContent="Toque de novo para apagar";return}
       D.notes=D.notes.filter(function(n){return n.id!==cur_.id});D.sel=D.notes.length?D.notes[0].id:null;await encryptNotes();viewDiary(v)}}
