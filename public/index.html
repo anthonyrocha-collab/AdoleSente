@@ -587,7 +587,7 @@ function renderView(){
 
 function viewLoggedOut(v){
   var A=S.profile.auth,nm=S.profile.name?', '+esc(S.profile.name):'';
-  function wipeHTML(){return '<details><summary class="muted" style="cursor:pointer">Entrar como outra pessoa</summary><p class="msg" style="margin:8px 0">Apaga o nome, a senha, o diário, as respostas e as escolhas de cores deste aparelho para começar do zero.</p><button class="btn danger small" id="lgWipe">Apagar tudo e começar de novo</button></details>'}
+  function wipeHTML(){return '<details><summary class="muted" style="cursor:pointer">Encerrar a sessão definitivamente</summary><p class="msg" style="margin:8px 0">Apaga o nome, a senha, o diário, as respostas e as escolhas de cores deste aparelho para começar do zero.</p><button class="btn danger small" id="lgWipe">Apagar tudo e começar de novo</button></details>'}
   function bindWipe(){var w=$("#lgWipe");w.onclick=function(){if(w.dataset.s!=="1"){w.dataset.s="1";w.textContent="Toque de novo para apagar tudo";return}
     var d=defaults();S.profile=d.profile;S.answers=[];S.diary=null;S.diaryStyle=d.diaryStyle;S.loggedOut=false;D.key=null;D.notes=[];D.sel=null;D.pending=null;sess={q:null,sug:null};
     saveNow();applyTheme();renderNav();renderHeaderAvatar();go("home")}}
